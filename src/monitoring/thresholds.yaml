@@ -1,0 +1,68 @@
+# Monitoring thresholds for the readmission model. Owner: Person 5.
+#
+# These are the rules that decide when monitoring raises a warning or an alert,
+# and when a retrained model may replace the current one. They are starting
+# points chosen for a ~10% readmission rate; tune them on the replay data and
+# explain the final values in the report. Changing a value here changes the
+# system's behaviour, so do it through a pull request.
+
+version: 1
+
+# How often monitoring runs and how long until true outcomes are known.
+schedule:
+  evaluation_window: month        # metrics are computed per calendar month of discharges
+  label_delay_days: 30            # a readmission label exists only 30 days after discharge
+
+# 1. Model quality: needs true labels, so it lags by label_delay_days.
+model_quality:
+  auc_drop_warn: 0.01             # warn if rolling AUC falls this far below the champion's validation AUC
+  auc_drop_alert: 0.02            # alert (and consider retraining) at this drop
+  min_labelled_rows: 1000         # below this, AUC is too noisy to act on (~100 readmissions at a 10% rate)
+  min_positives: 50               # and at least this many readmissions in the window
+
+# 2. Calibration: does the average predicted risk match the observed readmission rate?
+calibration:
+  gap_warn: 0.01                  # |mean predicted - observed rate|, in probability units
+  gap_alert: 0.02
+
+# 3. Input drift: compares this window's feature distribution with the training data.
+#    PSI below 0.1 is usually read as stable, 0.1-0.2 as a moderate shift, above 0.2 as a major shift.
+input_drift:
+  psi_warn: 0.10
+  psi_alert: 0.20
+  bins: 10
+  min_rows: 500                   # skip the PSI check for smaller windows
+  alert_if_n_features: 1          # raise an alert when at least this many key features cross psi_alert
+  key_features:                   # adjust to match the final feature table
+    - age
+    - los_days
+    - dx_n
+    - med_n
+    - lab_n_total
+    - ut_h_total
+    - pu_IP_365d
+    - dp_followup_days
+
+# 4. Prediction drift: needs no labels, so it is the earliest warning sign.
+prediction_drift:
+  psi_warn: 0.10
+  psi_alert: 0.20
+
+# 5. Service health of the API.
+service:
+  latency_p95_ms_warn: 300
+  latency_p95_ms_alert: 500
+  error_rate_warn: 0.005          # share of requests returning 5xx
+  error_rate_alert: 0.01
+
+# 6. Business KPI: share of discharges flagged high risk (probability >= 0.25).
+business_kpi:
+  high_risk_share_change_warn: 0.03   # absolute change vs the training-period share
+  high_risk_share_change_alert: 0.05
+
+# 7. Retraining and promotion rules (the MLOps feedback loop).
+retraining:
+  trigger_on: [model_quality, input_drift]   # alert types that start a retraining run
+  min_auc_gain: 0.005             # challenger must beat the champion by at least this on the same rows
+  max_brier_increase: 0.0         # and must not be worse calibrated
+  min_validation_rows: 2000

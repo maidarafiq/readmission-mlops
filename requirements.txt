@@ -32,3 +32,5 @@ evidently
 pytest
 pytest-cov
 httpx
+pyyaml
+
