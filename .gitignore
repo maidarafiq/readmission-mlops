@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Data (versioned with DVC, not Git)
+/data/raw/
+/data/processed/
+/data/replay/
+*.csv
+*.parquet
+*.pkl
+*.zip
+!tests/fixtures/*.parquet
+
+# Models and experiment tracking
+/models/
+mlruns/
+mlartifacts/
+mlflow.db
+
+# Monitoring logs
+/monitoring/*.db
+reports/*.html
+
+# Secrets and editor files
+.env
+.DS_Store
+.vscode/
+.idea/

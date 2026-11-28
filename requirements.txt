@@ -1,0 +1,34 @@
+# Core data and modelling
+pandas
+numpy
+pyarrow
+scipy
+scikit-learn
+lightgbm
+xgboost
+joblib
+
+# Data validation and versioning
+pandera
+dvc
+
+# Experiment tracking and model registry
+mlflow
+
+# API
+fastapi
+uvicorn
+pydantic
+requests
+
+# Dashboard and explanations
+streamlit
+shap
+
+# Monitoring
+evidently
+
+# Testing
+pytest
+pytest-cov
+httpx
