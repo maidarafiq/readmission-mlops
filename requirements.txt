@@ -13,7 +13,7 @@ psycopg2-binary
 
 # Data validation and versioning
 pandera
-dvc
+dvc[s3]
 
 # Experiment tracking and model registry
 mlflow

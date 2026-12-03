@@ -1,0 +1,21 @@
+# What the containers need (the API, the dashboard and the training / loading jobs).
+# Development and test tools stay in requirements.txt, so the image stays smaller.
+pandas
+numpy
+pyarrow
+scipy
+scikit-learn
+lightgbm
+xgboost
+joblib
+pyyaml
+sqlalchemy
+psycopg2-binary
+pandera
+mlflow
+cloudpickle
+fastapi
+uvicorn
+pydantic
+requests
+streamlit

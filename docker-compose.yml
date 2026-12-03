@@ -1,0 +1,75 @@
+# Runs the system: database + prediction API (+ dashboard in a later step).
+#
+#   docker compose up -d --build         start the database and the API
+#   docker compose logs -f api           watch the API
+#   docker compose down                  stop everything (the database keeps its data)
+#
+# One-off jobs use the "tools" service, for example:
+#   docker compose run --rm tools python -m src.load_features
+#
+# First-time setup on a fresh server is automated in scripts/bootstrap.sh.
+name: readmission
+
+x-app: &app
+  build: .
+  image: readmission-mlops:latest
+  # run as the same user as the host, so files written to the mounted folders belong to you
+  user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+  environment: &app-env
+    DATABASE_URL: postgresql+psycopg2://hospital:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/hospital
+    ADMIN_API_KEY: ${ADMIN_API_KEY:-}
+    HOME: /tmp
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hospital
+      POSTGRES_DB: hospital
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db:/db:ro                  # the SQL scripts
+      - ./data/raw:/data/raw:ro      # the CSVs the build script loads
+    ports:
+      - "127.0.0.1:5432:5432"        # reachable from the server itself only
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hospital -d hospital"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    <<: *app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./data:/app/data:ro          # feature_schema.json
+      - ./models:/app/models:ro      # champion model
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # Not started by "up": used for one-off jobs (loading, training, retraining).
+  tools:
+    <<: *app
+    profiles: ["tools"]
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./mlflow:/app/mlflow
+    command: ["python", "--version"]
+
+volumes:
+  pgdata:
