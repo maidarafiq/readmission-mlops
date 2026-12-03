@@ -79,3 +79,13 @@ def risk_band(p: float) -> str:
     if p < RISK_MEDIUM_MAX:
         return "medium"
     return "high"
+
+# Central Postgres database (built by db/hospital_db_full.sql). Override with the DATABASE_URL
+# environment variable; never put a real password in the code.
+import os as _os
+DB_DIR = ROOT / "db"
+DATABASE_URL = _os.environ.get(
+    "DATABASE_URL", "postgresql+psycopg2://hospital:hospital@localhost:5432/hospital")
+FEATURES_TABLE = ("features", "encounter_features")
+# the SQL script calls our "validation" partition "valid"
+SPLIT_DB_NAME = {"validation": "valid"}

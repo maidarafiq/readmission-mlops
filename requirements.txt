@@ -8,6 +8,8 @@ lightgbm
 xgboost
 joblib
 pyyaml
+sqlalchemy
+psycopg2-binary
 
 # Data validation and versioning
 pandera
