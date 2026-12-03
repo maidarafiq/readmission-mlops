@@ -72,6 +72,11 @@ RISK_LOW_MAX = 0.10
 RISK_MEDIUM_MAX = 0.25
 
 
+def model_label(version) -> str:
+    """How a model version is written in the database and on screen: 1 -> 'v1'."""
+    return f"v{int(version)}"
+
+
 def risk_band(p: float) -> str:
     """Map a readmission probability to the agreed risk band."""
     if p < RISK_LOW_MAX:
