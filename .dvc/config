@@ -2,3 +2,4 @@
     remote = s3store
 ['remote "s3store"']
     url = s3://readmission-mlops/dvc
+    region = ap-south-1
