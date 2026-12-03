@@ -33,3 +33,7 @@ reports/*.html
 .DS_Store
 .vscode/
 .idea/
+
+
+# MLflow local store
+/mlflow/

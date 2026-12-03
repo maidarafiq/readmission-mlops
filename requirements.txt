@@ -7,6 +7,7 @@ scikit-learn
 lightgbm
 xgboost
 joblib
+pyyaml
 
 # Data validation and versioning
 pandera
@@ -14,6 +15,7 @@ dvc
 
 # Experiment tracking and model registry
 mlflow
+cloudpickle
 
 # API
 fastapi
@@ -32,5 +34,3 @@ evidently
 pytest
 pytest-cov
 httpx
-pyyaml
-

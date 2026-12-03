@@ -6,14 +6,52 @@ ROOT = Path(__file__).resolve().parents[1]
 # Data
 RAW_DIR = ROOT / "data" / "raw"
 PROCESSED_DIR = ROOT / "data" / "processed"
-FEATURES_PATH = PROCESSED_DIR / "features.parquet"
 REPLAY_DIR = ROOT / "data" / "replay"
+SPLIT_PATH = PROCESSED_DIR / "split.csv"
+SPLIT_SUMMARY_PATH = PROCESSED_DIR / "split_summary.json"
+
+# Chronological split of the 76,975 labelled encounters (by discharge date), oldest first.
+# Same counts as 01_ReadmitOps_Training_Pipeline.ipynb.
+#   train / validation : build and select model v1
+#   future_dev         : simulated production data used while building the monitoring
+#   future_demo        : held back for the final live demo
+#   test               : final untouched evaluation of the chosen model
+SPLIT_COUNTS = {
+    "train": 46185,
+    "validation": 7698,
+    "future_dev": 10000,
+    "future_demo": 5395,
+    "test": 7697,
+}
+EXPECTED_TOTAL = sum(SPLIT_COUNTS.values())  # 76,975
+LABEL_DELAY_DAYS = 30  # a label is only known 30 days after discharge
+ID_COLUMN = "encounter_id"
+TIME_COLUMN = "discharge_dt"
+FEATURE_SCHEMA_PATH = PROCESSED_DIR / "feature_schema.json"
+LAB_UNIT_MAPPING_PATH = PROCESSED_DIR / "lab_unit_mapping.csv"
+
+
+def features_path(split: str):
+    return PROCESSED_DIR / f"{split}.parquet"
+
+
+def labels_path(split: str):
+    return PROCESSED_DIR / f"{split}_labels.parquet"
+
 
 # Models
 MODELS_DIR = ROOT / "models"
 CHAMPION_PATH = MODELS_DIR / "champion.joblib"
 CHAMPION_META_PATH = MODELS_DIR / "champion.json"
 MODEL_NAME = "readmission-ensemble"
+CLASSIFICATION_THRESHOLD = 0.10  # flag a patient when probability >= this (F2-optimal on validation)
+SEED = 7
+
+# MLflow (local SQLite store; swap for a server URL when deployed)
+MLFLOW_DIR = ROOT / "mlflow"
+MLFLOW_TRACKING_URI = f"sqlite:///{(MLFLOW_DIR / 'mlflow.db').as_posix()}"
+MLFLOW_EXPERIMENT = "readmission-30d"
+CHAMPION_ALIAS = "champion"
 
 # Monitoring
 MONITORING_DB = ROOT / "monitoring" / "predictions.db"
