@@ -57,10 +57,10 @@ jobs:
           pip install -r requirements.txt
 
       - name: Create the empty database structure
-        # Runs parts 1-3 of db/hospital_db_full.sql (schemas, raw tables, mlops tables).
-        # Part 4 onwards loads the CSVs, which are not available in CI.
+        # Runs the whole of db/hospital_db_full.sql except part 4 (loading the CSVs), on empty tables.
+        # This checks every SQL statement and creates features.encounter_split, so the DB tests run.
         run: |
-          sed '/^-- PART 4: LOAD/,$d' db/hospital_db_full.sql \
+          sed '/^-- PART 4: LOAD/,/^-- PART 5:/{/^-- PART 5:/!d}' db/hospital_db_full.sql \
             | psql -h localhost -U hospital -d hospital -v ON_ERROR_STOP=1 -q
           python -m src.db init
           python -m src.db status
