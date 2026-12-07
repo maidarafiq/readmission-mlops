@@ -10,20 +10,22 @@ version: 1
 
 # How often monitoring runs and how long until true outcomes are known.
 schedule:
-  evaluation_window: month        # metrics are computed per calendar month of discharges
+  evaluation_window: rolling      # metrics are recomputed every simulated week over a rolling window
+  window_days: 28                 # window for input drift, service health and the business KPI
+  quality_window_days: 56         # window for AUC and calibration (needs labelled rows, so it is longer)
   label_delay_days: 30            # a readmission label exists only 30 days after discharge
 
 # 1. Model quality: needs true labels, so it lags by label_delay_days.
 model_quality:
-  auc_drop_warn: 0.01             # warn if rolling AUC falls this far below the champion's validation AUC
-  auc_drop_alert: 0.02            # alert (and consider retraining) at this drop
+  auc_drop_warn: 0.03             # warn if rolling AUC falls this far below the champion's validation AUC
+  auc_drop_alert: 0.05            # alert (and start retraining) at this drop
   min_labelled_rows: 1000         # below this, AUC is too noisy to act on (~100 readmissions at a 10% rate)
   min_positives: 50               # and at least this many readmissions in the window
 
 # 2. Calibration: does the average predicted risk match the observed readmission rate?
 calibration:
-  gap_warn: 0.01                  # |mean predicted - observed rate|, in probability units
-  gap_alert: 0.02
+  gap_warn: 0.02                  # |mean predicted - observed rate|, in probability units
+  gap_alert: 0.04
 
 # 3. Input drift: compares this window's feature distribution with the training data.
 #    PSI below 0.1 is usually read as stable, 0.1-0.2 as a moderate shift, above 0.2 as a major shift.
@@ -65,4 +67,7 @@ retraining:
   trigger_on: [model_quality, input_drift]   # alert types that start a retraining run
   min_auc_gain: 0.005             # challenger must beat the champion by at least this on the same rows
   max_brier_increase: 0.0         # and must not be worse calibrated
-  min_validation_rows: 2000
+  bootstrap_resamples: 1000       # paired bootstrap on the AUC difference; the 95% interval must stay above 0
+  holdout_weeks: 6                # most recent labelled weeks, never used for training the challenger
+  recent_weight: 5                # live rows count this many times more than the original training rows
+  min_validation_rows: 1000       # smallest holdout the promotion decision may rest on

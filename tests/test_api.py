@@ -112,7 +112,8 @@ def test_unknown_encounter_gives_404_and_an_error_row(live):
     assert n == 1
 
 
-def test_batch_scores_all_and_uses_the_simulated_time(live):
+def test_batch_scores_all_and_uses_the_simulated_time(live, monkeypatch):
+    monkeypatch.setenv("ALLOW_BACKDATING", "1")
     client, engine = live
     ids = _sample_ids(engine, 25) + ["E2"]
     r = client.post("/predict/batch", json={"encounter_ids": ids, "source": SRC + "_batch",

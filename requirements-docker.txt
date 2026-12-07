@@ -18,4 +18,4 @@ fastapi
 uvicorn
 pydantic
 requests
-streamlit
+streamlit>=1.50

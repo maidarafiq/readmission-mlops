@@ -38,3 +38,39 @@ CREATE TABLE IF NOT EXISTS mlops.sim_clock (
 -- v1 goes live on 2022-03-31 (see the project plan)
 INSERT INTO mlops.sim_clock (id, sim_now, week_no) VALUES (1, '2022-03-31 00:00:00', 0)
 ON CONFLICT (id) DO NOTHING;
+
+-- ---------------------------------------------------------------------------
+-- Added for the demo replay, monitoring and the retraining loop. Safe to run again.
+-- ---------------------------------------------------------------------------
+
+-- where the replay is: which partition, from which day, which scenario is switched on
+ALTER TABLE mlops.sim_clock ADD COLUMN IF NOT EXISTS partition TEXT;
+ALTER TABLE mlops.sim_clock ADD COLUMN IF NOT EXISTS start_dt  TIMESTAMP;
+
+-- the key features seen at prediction time (for input-drift monitoring) and the discharge time
+ALTER TABLE mlops.prediction_log ADD COLUMN IF NOT EXISTS key_features JSONB;
+ALTER TABLE mlops.prediction_log ADD COLUMN IF NOT EXISTS discharge_dt TIMESTAMP;
+CREATE INDEX IF NOT EXISTS prediction_log_source_time ON mlops.prediction_log (source, predicted_at);
+
+-- one row per retraining attempt: what was compared and what was decided
+CREATE TABLE IF NOT EXISTS mlops.retrain_runs (
+    run_id           BIGSERIAL PRIMARY KEY,
+    created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+    sim_time         TIMESTAMP,
+    trigger          TEXT NOT NULL,              -- monitoring_alert | manual | scheduled
+    champion_version TEXT,
+    challenger_version TEXT,
+    train_rows       INTEGER,
+    holdout_rows     INTEGER,
+    champion_auc     DOUBLE PRECISION,
+    challenger_auc   DOUBLE PRECISION,
+    auc_gain         DOUBLE PRECISION,
+    gain_ci_low      DOUBLE PRECISION,           -- 95 percent interval of the paired bootstrap
+    gain_ci_high     DOUBLE PRECISION,
+    champion_brier   DOUBLE PRECISION,
+    challenger_brier DOUBLE PRECISION,
+    decision         TEXT NOT NULL CHECK (decision IN ('promoted', 'rejected', 'skipped', 'rolled_back')),
+    reason           TEXT,
+    details          JSONB
+);
+CREATE INDEX IF NOT EXISTS retrain_runs_time ON mlops.retrain_runs (created_at);

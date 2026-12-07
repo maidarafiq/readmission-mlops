@@ -95,7 +95,7 @@ def setup_mlflow() -> MlflowClient:
 
 def train_and_log(X_train, y_train, X_val, y_val, run_name: str = "ensemble-v1",
                   tags: dict | None = None, data_info: dict | None = None,
-                  threshold: float = CLASSIFICATION_THRESHOLD) -> dict:
+                  threshold: float = CLASSIFICATION_THRESHOLD, sample_weight=None) -> dict:
     """Fit a ReadmissionEnsemble, log everything to MLflow and register a new model version.
 
     data_info: free-form facts about the data (partition names, date ranges, dataset hash)
@@ -111,11 +111,12 @@ def train_and_log(X_train, y_train, X_val, y_val, run_name: str = "ensemble-v1",
             "lr": json.dumps(LR_PARAMS), "lgb": json.dumps({**LGB_PARAMS, "rounds": LGB_ROUNDS}),
             "xgb": json.dumps(XGB_PARAMS), "threshold": threshold,
             "train_rows": len(X_train), "validation_rows": len(X_val), "n_features": X_train.shape[1],
+            "weighted_training": sample_weight is not None,
             **{k: str(v) for k, v in (data_info or {}).items()},
         })
 
         t0 = time.perf_counter()
-        model = ReadmissionEnsemble(threshold=threshold).fit(X_train, y_train)
+        model = ReadmissionEnsemble(threshold=threshold).fit(X_train, y_train, sample_weight=sample_weight)
         mlflow.log_metric("training_seconds", time.perf_counter() - t0)
 
         t0 = time.perf_counter()

@@ -27,7 +27,7 @@ docker compose run --rm tools python -m src.load_features
 echo "5/6  Training the first model (version 1) inside the same image that will serve it"
 docker compose run --rm tools python -m src.train
 
-echo "6/6  Starting the API"
-docker compose up -d --build --wait api
+echo "6/6  Starting the API and the dashboard"
+docker compose up -d --build --wait api dashboard
 curl -fsS http://localhost:8000/health && echo
-echo "Done. API docs: http://<server-address>:8000/docs"
+echo "Done. Dashboard: http://<server-address>:8501   API docs: http://<server-address>:8000/docs"

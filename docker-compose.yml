@@ -1,6 +1,6 @@
-# Runs the system: database + prediction API (+ dashboard in a later step).
+# Runs the system: database + prediction API + dashboard.
 #
-#   docker compose up -d --build         start the database and the API
+#   docker compose up -d --build         start the database, the API and the dashboard
 #   docker compose logs -f api           watch the API
 #   docker compose down                  stop everything (the database keeps its data)
 #
@@ -17,8 +17,14 @@ x-app: &app
   user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
   environment: &app-env
     DATABASE_URL: postgresql+psycopg2://hospital:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/hospital
-    ADMIN_API_KEY: ${ADMIN_API_KEY:-}
+    ADMIN_API_KEY: ${ADMIN_API_KEY:?set ADMIN_API_KEY in .env}
+    API_KEYS: ${API_KEYS:?set API_KEYS in .env}
     HOME: /tmp
+    API_URL: http://api:8000
+    DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD:-}
+    RATE_LIMIT_PER_MIN: ${RATE_LIMIT_PER_MIN:-600}
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
 
 services:
   db:
@@ -50,13 +56,34 @@ services:
       - ./data:/app/data:ro          # feature_schema.json
       - ./models:/app/models:ro      # champion model
     ports:
-      - "8000:8000"
+      - "${API_BIND:-0.0.0.0}:8000:8000"   # on the server, restrict who can reach it with the security group
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
       interval: 15s
       timeout: 5s
       retries: 5
       start_period: 30s
+
+  dashboard:
+    <<: *app
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    command: ["streamlit", "run", "dashboard/app.py", "--server.port=8501", "--server.address=0.0.0.0",
+              "--server.headless=true", "--browser.gatherUsageStats=false"]
+    volumes:                         # the control page retrains models, so it can write these
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./mlflow:/app/mlflow
+    ports:
+      - "8501:8501"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8501/_stcore/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
 
   # Not started by "up": used for one-off jobs (loading, training, retraining).
   tools:

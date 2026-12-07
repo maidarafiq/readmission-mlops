@@ -71,7 +71,8 @@ class ReadmissionEnsemble:
         return X
 
     # ---- training --------------------------------------------------------
-    def fit(self, X: pd.DataFrame, y) -> "ReadmissionEnsemble":
+    def fit(self, X: pd.DataFrame, y, sample_weight=None) -> "ReadmissionEnsemble":
+        """Fit all three members. sample_weight (optional) makes some rows count more, e.g. recent ones."""
         self.feature_columns_ = X.columns.tolist()
         self.categorical_levels_ = {
             c: (X[c].cat.categories.tolist() if isinstance(X[c].dtype, pd.CategoricalDtype)
@@ -90,10 +91,11 @@ class ReadmissionEnsemble:
              self.cat_cols),
         ])
         self.lr_ = make_pipeline(pre, LogisticRegression(**LR_PARAMS))
-        self.lr_.fit(self._for_lr(Xp), y)
+        w = None if sample_weight is None else np.asarray(sample_weight, dtype=float)
+        self.lr_.fit(self._for_lr(Xp), y, **({} if w is None else {"logisticregression__sample_weight": w}))
 
-        self.lgb_ = lgb.train(LGB_PARAMS, lgb.Dataset(Xp, label=y), num_boost_round=LGB_ROUNDS)
-        self.xgb_ = xgb.XGBClassifier(**XGB_PARAMS).fit(Xp, y)
+        self.lgb_ = lgb.train(LGB_PARAMS, lgb.Dataset(Xp, label=y, weight=w), num_boost_round=LGB_ROUNDS)
+        self.xgb_ = xgb.XGBClassifier(**XGB_PARAMS).fit(Xp, y, sample_weight=w)
         self.classes_ = np.array([0, 1])
         return self
 

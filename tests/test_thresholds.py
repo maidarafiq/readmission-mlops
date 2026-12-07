@@ -28,7 +28,7 @@ def test_classify_boundaries():
 
 def test_auc_drop_example(thresholds):
     q = thresholds["model_quality"]
-    champion_auc, current_auc = 0.75, 0.725                  # a drop of 0.025
+    champion_auc, current_auc = 0.76, 0.70                   # a drop of 0.06
     assert classify(champion_auc - current_auc, q["auc_drop_warn"], q["auc_drop_alert"]) == ALERT
 
 

@@ -10,9 +10,10 @@ is extended (Step 10).
 | --- | --- | --- |
 | `db` | Postgres 16: the shared database (raw, clean, features, warehouse, mlops layers) | 5432, server only |
 | `api` | The prediction API (`src/api/main.py`) | 8000 |
+| `dashboard` | The Streamlit dashboard (patients, ward, model health, MLOps control) | 8501 |
 | `tools` | The same image, used for one-off jobs: loading features, training, retraining | none |
 
-The dashboard joins as another service in Step 9. All services use one image, built from
+All services use one image, built from
 `Dockerfile`, with libraries from `requirements-docker.txt`.
 
 ## Where the data lives
