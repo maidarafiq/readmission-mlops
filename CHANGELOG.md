@@ -2,6 +2,7 @@
 
 One line per merged pull request, newest first: date, person, change.
 
+- 2026-12-07 · Saleem · CI (Step 10): .github/workflows/ci.yml now runs on Python 3.12 (same as the Docker image), on pushes to monitoring as well as main and PRs; a Postgres 16 service runs the whole db/hospital_db_full.sql on empty tables (CSV load skipped) plus src.db init, so the database tests run; a second job builds the Docker image and checks the API loads inside it. First Docker build ever: green. 73 passed, 16 skipped (no data or model in CI), coverage 60%
 - 2026-12-02 · Split, features, model and training moved from 01_ReadmitOps_Training_Pipeline.ipynb into src/ (five-partition split, train-only learning, ReadmissionEnsemble class, MLflow tracking, v1 registered as champion); AUC 0.7630 on validation matches the notebook
 - 2026-12-03 · Containers (Step 7): Dockerfile, docker-compose.yml (db, api, tools), requirements-docker.txt, scripts/bootstrap.sh for first-time setup on a server, docs/deploy.md; requirements.txt now asks for dvc[s3] (needed to push to S3). The full test suite passes in a clean environment built only from requirements-docker.txt
 - 2026-12-03 · Real prediction API (src/api/main.py): /predict and /predict/batch fetch features from Postgres by encounter id, score with the champion, return risk band and top reasons, and log every request (also failures) to mlops.prediction_log; /health, /model, and a key-protected /admin/reload. Scores match the offline model; 400 patients take about 0.7 s

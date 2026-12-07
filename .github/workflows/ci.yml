@@ -1,20 +1,95 @@
+# CI: runs on every pull request, and on pushes to main, monitoring and personal branches.
+#
+#   Job 1  test    Postgres 16 service + the empty database structure + pipeline tables, then pytest.
+#                  Tests that need the real data skip here (the CSVs live in S3, not in GitHub).
+#   Job 2  docker  Builds the Docker image (the same one the AWS server will run) and checks
+#                  that the app and its libraries load inside it. Runs only if the tests pass.
+#
+# No AWS keys or real passwords are used. The Postgres password below exists only inside
+# GitHub's temporary test machine and is thrown away when the job ends.
 name: CI
 
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, monitoring, "saleem/**"]
+  workflow_dispatch:          # adds a "Run workflow" button in the Actions tab
+
+concurrency:                  # a newer push cancels the older run on the same branch
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: hospital
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: hospital
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U hospital -d hospital"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+
+    env:
+      DATABASE_URL: postgresql+psycopg2://hospital:ci-only-password@localhost:5432/hospital
+      PGPASSWORD: ci-only-password
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"        # same version as the Docker image
           cache: pip
+
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Create the empty database structure
+        # Runs the whole of db/hospital_db_full.sql except part 4 (loading the CSVs), on empty tables.
+        # This checks every SQL statement and creates features.encounter_split, so the DB tests run.
+        run: |
+          sed '/^-- PART 4: LOAD/,/^-- PART 5:/{/^-- PART 5:/!d}' db/hospital_db_full.sql \
+            | psql -h localhost -U hospital -d hospital -v ON_ERROR_STOP=1 -q
+          python -m src.db init
+          python -m src.db status
+
       - name: Run tests
-        run: pytest -q --cov=src --cov-report=term
+        run: python -m pytest -q -rs --cov=src --cov-report=term
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build the image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true                    # keep the image on this machine so the next step can run it
+          push: false                   # nothing is uploaded anywhere
+          tags: readmission-mlops:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Check the image works
+        run: |
+          docker run --rm readmission-mlops:ci python -c "import lightgbm, xgboost, sklearn, pandas, fastapi, mlflow, sqlalchemy, psycopg2; print('libraries OK')"
+          docker run --rm readmission-mlops:ci python -c "import src.api.main; print('API module loads OK')"
+          docker image ls readmission-mlops:ci
