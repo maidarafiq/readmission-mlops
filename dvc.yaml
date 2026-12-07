@@ -1,0 +1,54 @@
+# Data pipeline: raw CSVs -> split -> features -> validation.
+# Run all stages that are out of date with:  dvc repro
+# Data files live in DVC storage (S3), never in Git. Git holds only dvc.yaml,
+# dvc.lock and data/raw.dvc, which record exactly which data version was used.
+stages:
+  split:
+    cmd: python -m src.make_split
+    deps:
+      - src/make_split.py
+      - src/config.py
+      - data/raw/train.csv
+      - data/raw/index_encounters.csv
+    outs:
+      - data/processed/split.csv
+      - data/processed/split_summary.json
+
+  features:
+    cmd: python -m src.features
+    deps:
+      - src/features.py
+      - src/config.py
+      - data/raw
+      - data/processed/split.csv
+    outs:
+      - data/processed/train.parquet
+      - data/processed/validation.parquet
+      - data/processed/future_dev.parquet
+      - data/processed/future_demo.parquet
+      - data/processed/test.parquet
+      - data/processed/train_labels.parquet
+      - data/processed/validation_labels.parquet
+      - data/processed/future_dev_labels.parquet
+      - data/processed/future_demo_labels.parquet
+      - data/processed/test_labels.parquet
+      - data/processed/feature_schema.json
+      - data/processed/lab_unit_mapping.csv
+
+  validate:
+    cmd: python -m src.validation
+    deps:
+      - src/validation.py
+      - src/config.py
+      - data/raw
+      - data/processed/train.parquet
+      - data/processed/validation.parquet
+      - data/processed/future_dev.parquet
+      - data/processed/future_demo.parquet
+      - data/processed/test.parquet
+      - data/processed/train_labels.parquet
+      - data/processed/validation_labels.parquet
+      - data/processed/future_dev_labels.parquet
+      - data/processed/future_demo_labels.parquet
+      - data/processed/test_labels.parquet
+      - data/processed/feature_schema.json

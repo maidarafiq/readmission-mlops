@@ -7,13 +7,17 @@ scikit-learn
 lightgbm
 xgboost
 joblib
+pyyaml
+sqlalchemy
+psycopg2-binary
 
 # Data validation and versioning
 pandera
-dvc
+dvc[s3]
 
 # Experiment tracking and model registry
 mlflow
+cloudpickle
 
 # API
 fastapi
@@ -22,7 +26,7 @@ pydantic
 requests
 
 # Dashboard and explanations
-streamlit
+streamlit>=1.50
 shap
 
 # Monitoring

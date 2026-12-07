@@ -1,0 +1,159 @@
+schema: '2.0'
+stages:
+  split:
+    cmd: python -m src.make_split
+    deps:
+    - path: data/raw/index_encounters.csv
+      hash: md5
+      md5: 2515f175e73c96ae041432e70a989c71
+      size: 13803803
+    - path: data/raw/train.csv
+      hash: md5
+      md5: 0b16c1a6ec4f26fc06d309f0f9719ba1
+      size: 923725
+    - path: src/config.py
+      hash: md5
+      md5: 066e553a3c322bb16acc4202d1c9edd7
+      size: 3128
+    - path: src/make_split.py
+      hash: md5
+      md5: d69868c56a025747d6407410b79c9468
+      size: 4172
+    outs:
+    - path: data/processed/split.csv
+      hash: md5
+      md5: 1dbb849b9a6ee54131dc73cbe712b106
+      size: 4654752
+    - path: data/processed/split_summary.json
+      hash: md5
+      md5: de3f6da40de32cb6fe5852458450a6cf
+      size: 1390
+  features:
+    cmd: python -m src.features
+    deps:
+    - path: data/processed/split.csv
+      hash: md5
+      md5: 1dbb849b9a6ee54131dc73cbe712b106
+      size: 4654752
+    - path: data/raw
+      hash: md5
+      md5: b4925ddf4097ae814ce1aba42fc68f4f.dir
+      size: 268029911
+      nfiles: 16
+    - path: src/config.py
+      hash: md5
+      md5: 066e553a3c322bb16acc4202d1c9edd7
+      size: 3128
+    - path: src/features.py
+      hash: md5
+      md5: b5e370584fc64f43bf1b8afb5865e51e
+      size: 19141
+    outs:
+    - path: data/processed/feature_schema.json
+      hash: md5
+      md5: 51a598e326dc9c0fe785dec28696a89b
+      size: 24768
+    - path: data/processed/future_demo.parquet
+      hash: md5
+      md5: db7dd7fa13992643f83c10928a8d2439
+      size: 2016660
+    - path: data/processed/future_demo_labels.parquet
+      hash: md5
+      md5: 8a1303b14faf5e2b453cc4e0953d32d7
+      size: 147458
+    - path: data/processed/future_dev.parquet
+      hash: md5
+      md5: ad58fa84f203b235b70e39b5350d8411
+      size: 3455126
+    - path: data/processed/future_dev_labels.parquet
+      hash: md5
+      md5: 2f433319129d7cd81593b11c3a7278cd
+      size: 274085
+    - path: data/processed/lab_unit_mapping.csv
+      hash: md5
+      md5: 52a3d55a302b282a1a13ec46f08aa788
+      size: 10061
+    - path: data/processed/test.parquet
+      hash: md5
+      md5: 1332fa26dcf24a99b326d7e7ce2b48ad
+      size: 2730759
+    - path: data/processed/test_labels.parquet
+      hash: md5
+      md5: 8d097ce55e59e486e742c11783cce2b1
+      size: 209242
+    - path: data/processed/train.parquet
+      hash: md5
+      md5: 8942586f3a1c306fd9d21efd543f2d18
+      size: 14364303
+    - path: data/processed/train_labels.parquet
+      hash: md5
+      md5: 63d4f8cb3c13df5ee079c07821e46807
+      size: 1278851
+    - path: data/processed/validation.parquet
+      hash: md5
+      md5: 40f21c4254792b2f0c95767cffb25bf8
+      size: 2726577
+    - path: data/processed/validation_labels.parquet
+      hash: md5
+      md5: 788e2e3fa7a9afec8a979057a4d5cada
+      size: 209180
+  validate:
+    cmd: python -m src.validation
+    deps:
+    - path: data/processed/feature_schema.json
+      hash: md5
+      md5: 51a598e326dc9c0fe785dec28696a89b
+      size: 24768
+    - path: data/processed/future_demo.parquet
+      hash: md5
+      md5: db7dd7fa13992643f83c10928a8d2439
+      size: 2016660
+    - path: data/processed/future_demo_labels.parquet
+      hash: md5
+      md5: 8a1303b14faf5e2b453cc4e0953d32d7
+      size: 147458
+    - path: data/processed/future_dev.parquet
+      hash: md5
+      md5: ad58fa84f203b235b70e39b5350d8411
+      size: 3455126
+    - path: data/processed/future_dev_labels.parquet
+      hash: md5
+      md5: 2f433319129d7cd81593b11c3a7278cd
+      size: 274085
+    - path: data/processed/test.parquet
+      hash: md5
+      md5: 1332fa26dcf24a99b326d7e7ce2b48ad
+      size: 2730759
+    - path: data/processed/test_labels.parquet
+      hash: md5
+      md5: 8d097ce55e59e486e742c11783cce2b1
+      size: 209242
+    - path: data/processed/train.parquet
+      hash: md5
+      md5: 8942586f3a1c306fd9d21efd543f2d18
+      size: 14364303
+    - path: data/processed/train_labels.parquet
+      hash: md5
+      md5: 63d4f8cb3c13df5ee079c07821e46807
+      size: 1278851
+    - path: data/processed/validation.parquet
+      hash: md5
+      md5: 40f21c4254792b2f0c95767cffb25bf8
+      size: 2726577
+    - path: data/processed/validation_labels.parquet
+      hash: md5
+      md5: 788e2e3fa7a9afec8a979057a4d5cada
+      size: 209180
+    - path: data/raw
+      hash: md5
+      md5: b4925ddf4097ae814ce1aba42fc68f4f.dir
+      size: 268029911
+      nfiles: 16
+    - path: src/config.py
+      hash: md5
+      md5: 066e553a3c322bb16acc4202d1c9edd7
+      size: 3128
+    - path: src/validation.py
+      hash: md5
+      md5: df690ecb9013a87c9200e82e70bc55ab
+      size: 11657
