@@ -12,11 +12,17 @@ One server runs everything with Docker Compose: database, API (port 8000) and da
 7. **Build everything**: `bash scripts/bootstrap.sh` (about 15 minutes; it pulls data, builds the database, trains version 1, starts the services).
 
 ## Every release afterwards
-Merge to `main`. CI runs; when it passes, the **Deploy** workflow logs in to the server, updates the code and restarts the services, then checks `/health`.
-Secrets needed once: `EC2_HOST`, `EC2_USER`, `EC2_SSH_KEY`.
+Deploys are manual by design: SSH (port 22) only accepts the team's IP addresses, so GitHub cannot log in to the server. Merge to `main`, wait for CI to pass, then on the server:
+```
+cd ~/readmission-mlops && git pull --ff-only origin main
+export HOST_UID="$(id -u)" HOST_GID="$(id -g)"
+docker compose up -d --build --wait api dashboard
+curl -s http://localhost:8000/health; echo
+```
+The **Deploy** workflow (`.github/workflows/deploy.yml`) does the same steps, but only works if port 22 is opened to GitHub and the secrets `EC2_HOST`, `EC2_USER`, `EC2_SSH_KEY` are set; it runs only when started by hand.
 
 ## Going back
-Actions tab, Deploy, Run workflow, and enter the earlier commit or tag in `ref`. The model itself is rolled back from the dashboard (MLOps control, Roll back).
+On the server: `git checkout <earlier commit or tag>`, then the `docker compose up` line above (`git checkout main` to return). The model itself is rolled back from the dashboard (MLOps control, Roll back).
 
 ## Saving money
 Stop the instance when nobody is using it (EC2 console, Instance state, Stop). Data on the disk survives. Start it again before the demo and check `http://<address>:8501`.
