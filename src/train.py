@@ -89,6 +89,10 @@ def threshold_table(y, p) -> pd.DataFrame:
 def setup_mlflow() -> MlflowClient:
     MLFLOW_DIR.mkdir(parents=True, exist_ok=True)
     mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
+    # Keep run files in MLFLOW_DIR (mounted into the containers). Without this, MLflow writes
+    # to ./mlruns under the current folder, which the containers' user cannot create in /app.
+    if mlflow.get_experiment_by_name(MLFLOW_EXPERIMENT) is None:
+        mlflow.create_experiment(MLFLOW_EXPERIMENT, artifact_location=(MLFLOW_DIR / "artifacts").as_uri())
     mlflow.set_experiment(MLFLOW_EXPERIMENT)
     return MlflowClient()
 
