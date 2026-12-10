@@ -2,6 +2,7 @@
 
 One line per merged pull request, newest first: date, person, change.
 
+- 2026-12-10 · Saleem · Deploy workflow: the health check now runs curl on the server over SSH (http://localhost:8000/health), because GitHub's machines are not on the security group's allow list for port 8000
 - 2026-12-02 · Split, features, model and training moved from 01_ReadmitOps_Training_Pipeline.ipynb into src/ (five-partition split, train-only learning, ReadmissionEnsemble class, MLflow tracking, v1 registered as champion); AUC 0.7630 on validation matches the notebook
 - 2026-12-03 · Containers (Step 7): Dockerfile, docker-compose.yml (db, api, tools), requirements-docker.txt, scripts/bootstrap.sh for first-time setup on a server, docs/deploy.md; requirements.txt now asks for dvc[s3] (needed to push to S3). The full test suite passes in a clean environment built only from requirements-docker.txt
 - 2026-12-03 · Real prediction API (src/api/main.py): /predict and /predict/batch fetch features from Postgres by encounter id, score with the champion, return risk band and top reasons, and log every request (also failures) to mlops.prediction_log; /health, /model, and a key-protected /admin/reload. Scores match the offline model; 400 patients take about 0.7 s

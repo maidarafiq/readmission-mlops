@@ -58,11 +58,14 @@ jobs:
           REMOTE
 
       - name: Check that the live system answers
+        # Asks the server itself: GitHub's machines are not on the security group's
+        # allow list for port 8000, so calling the API from here would time out.
         env:
           HOST: ${{ secrets.EC2_HOST }}
+          USER_NAME: ${{ secrets.EC2_USER }}
         run: |
           for i in 1 2 3 4 5 6; do
-            if curl -fsS "http://$HOST:8000/health" | tee /dev/stderr | grep -q '"status":"ok"'; then exit 0; fi
+            if ssh -i ~/.ssh/deploy_key "$USER_NAME@$HOST" "curl -fsS http://localhost:8000/health" | tee /dev/stderr | grep -q '"status":"ok"'; then exit 0; fi
             sleep 10
           done
           echo "The server did not become healthy" >&2; exit 1
