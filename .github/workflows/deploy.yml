@@ -1,7 +1,11 @@
 # CD: puts the code that passed CI onto the AWS server.
 #
-# Runs when CI succeeds on main, or by hand (Actions tab -> Deploy -> Run workflow).
-# To go back to an older version, run it by hand and give the commit or tag in "ref".
+# Deploys are manual by design: the server's security group only lets the team's IP
+# addresses reach SSH (port 22), so GitHub's machines cannot log in. After a merge, update
+# the server by hand (docs/deployment_aws.md, "Every release afterwards").
+# This workflow is kept for the case where port 22 is opened to GitHub. It then runs only
+# when started by hand (Actions tab -> Deploy -> Run workflow); to go back to an older
+# version, give the commit or tag in "ref".
 #
 # Needs three repository secrets (Settings -> Secrets and variables -> Actions):
 #   EC2_HOST      the server's public address
@@ -11,10 +15,6 @@
 name: Deploy
 
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
     inputs:
       ref:
