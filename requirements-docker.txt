@@ -19,3 +19,4 @@ uvicorn
 pydantic
 requests
 streamlit>=1.50
+plotly

@@ -27,6 +27,7 @@ requests
 
 # Dashboard and explanations
 streamlit>=1.50
+plotly
 shap
 
 # Monitoring
