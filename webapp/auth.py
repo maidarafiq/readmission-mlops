@@ -85,7 +85,7 @@ def login_screen(engine):
     with mid:
         st.markdown("<div style='height:40px'></div>", unsafe_allow_html=True)
         st.markdown(
-            f"<div class='page-head' style='text-align:center'><h2>Readmission Risk Console</h2>"
+            f"<div class='page-head' style='text-align:center'><h2>CareLoop</h2>"
             f"<p>30-day readmission prediction for hospital staff</p></div>", unsafe_allow_html=True)
         locked = st.session_state.get("locked_until", 0) - time.time()
         with st.form("login"):
