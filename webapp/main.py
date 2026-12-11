@@ -6,7 +6,7 @@ from webapp.views import alerts, dashboard, model_health, prediction, retraining
 
 
 def run():
-    st.set_page_config(page_title="Readmission Risk Console", page_icon="🏥", layout="wide")
+    st.set_page_config(page_title="CareLoop", page_icon="🏥", layout="wide")
     theme.inject_css()
     eng = data.engine()
     user = auth.current_user()
@@ -28,7 +28,7 @@ def run():
         ]
     nav = st.navigation(sections)
     with st.sidebar:
-        st.markdown(f"<div class='brand'><b>Readmission Risk Console</b><br>"
+        st.markdown(f"<div class='brand'><b>CareLoop</b><br>"
                     f"<span>Signed in as {user['username']} ({'administrator' if user['role'] == 'admin' else 'hospital staff'})</span></div>",
                     unsafe_allow_html=True)
         st.caption(f"Live model: {data.live_label()}")
