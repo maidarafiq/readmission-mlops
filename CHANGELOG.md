@@ -2,6 +2,7 @@
 
 One line per merged pull request, newest first: date, person, change.
 
+- 2026-12-11 · Claude · New Readmission Risk Console replaces the old dashboard: login with staff and admin roles, patient prediction with readable editable fields and explanations, interactive dashboard, admin model health / alerts / simulation / retraining (retraining runs as a background job)
 - 2026-12-10 · Saleem · Deploys are manual by design (SSH stays limited to the team's IPs): the Deploy workflow no longer runs after every CI pass, only by hand; docs/deployment_aws.md gives the manual update commands
 - 2026-12-10 · Saleem · Training: MLflow run files now go to mlflow/artifacts (mounted in the containers) instead of ./mlruns, which failed with Permission denied: '/app/mlruns' in Docker on the server
 - 2026-12-10 · Saleem · Deploy workflow: the health check now runs curl on the server over SSH (http://localhost:8000/health), because GitHub's machines are not on the security group's allow list for port 8000

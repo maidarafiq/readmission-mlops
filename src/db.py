@@ -41,9 +41,9 @@ def load_schema(path=None):
 
 def init_pipeline_tables(engine=None):
     engine = engine or get_engine()
-    sql = (config.DB_DIR / "20_pipeline_tables.sql").read_text()
     with engine.begin() as con:
-        con.exec_driver_sql(sql)
+        for name in ("20_pipeline_tables.sql", "30_app_tables.sql"):
+            con.exec_driver_sql((config.DB_DIR / name).read_text())
 
 
 # ----------------------------------------------------------------- feature table
@@ -173,7 +173,7 @@ def main(argv=None):
     cmd = (argv or sys.argv[1:] or ["status"])[0]
     if cmd == "init":
         init_pipeline_tables()
-        print("pipeline tables ready (mlops.monitoring_metrics, mlops.sim_clock)")
+        print("pipeline and app tables ready")
     elif cmd == "status":
         for t, n in status().items():
             print(f"{t:35s} {'missing' if n is None else f'{n:,}'}")

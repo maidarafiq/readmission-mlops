@@ -22,6 +22,8 @@ RUN pip install -r requirements-docker.txt
 COPY src ./src
 COPY db ./db
 COPY dashboard ./dashboard
+COPY webapp ./webapp
+COPY .streamlit ./.streamlit
 COPY pytest.ini ./pytest.ini
 
 EXPOSE 8000
