@@ -46,8 +46,7 @@ def render():
         if part == "future_demo":
             st.warning("Retraining on the demo patients before the real demo would let the model see them early. "
                        "Rehearse on the rehearsal patients.")
-        sure = st.checkbox("I understand this erases the previous simulation's logs and monitoring results")
-        if st.button("Start simulation", type="primary", disabled=not sure):
+        if st.button("Start simulation", type="primary"):
             init_replay(part, scen, int(frm), engine=eng)
             st.success("Simulation ready. Run some weeks below.")
             st.rerun()
